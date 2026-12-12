@@ -1,0 +1,442 @@
+<!-- 📡 Signals → https://194-242-56-10.sslip.io/m/gh -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#121412" />
+    <title>CuckooTrade — Market data for everything before production</title>
+    <meta name="description" content="CuckooTrade is a free, deterministic synthetic market data API for building and testing trading software. Alpaca, Alpha Vantage, and Polygon compatible — no key, no signup. Programmable market anomalies and deterministic fault injection for development, CI, and demos." />
+    <link rel="canonical" href="https://cuckootrade.com/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <meta property="og:title" content="CuckooTrade — Market data for everything before production" />
+    <meta property="og:description" content="CuckooTrade is a free, deterministic synthetic market data API for building and testing trading software. Alpaca, Alpha Vantage, and Polygon compatible — no key, no signup. Scenario tickers like CRASH reproduce a flash crash on demand." />
+    <meta property="og:url" content="https://cuckootrade.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CuckooTrade" />
+    <meta property="og:image" content="https://cuckootrade.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="CuckooTrade — free deterministic synthetic market data API, no key, no signup." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CuckooTrade — Market data for everything before production" />
+    <meta name="twitter:description" content="CuckooTrade is a free, deterministic synthetic market data API for building and testing trading software. Alpaca, Alpha Vantage, and Polygon compatible — no key, no signup." />
+    <meta name="twitter:image" content="https://cuckootrade.com/og.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebAPI",
+          "@id": "https://cuckootrade.com/#api",
+          "name": "CuckooTrade",
+          "alternateName": "CuckooTrade Market Data API",
+          "description": "CuckooTrade is a free, deterministic synthetic market data API for building and testing trading software, with Alpaca-, Polygon-, and Alpha Vantage-compatible endpoints, programmable market anomalies, and deterministic fault injection. No API key, no signup.",
+          "url": "https://cuckootrade.com/",
+          "documentation": "https://cuckootrade.com/docs",
+          "termsOfService": "https://cuckootrade.com/docs#disclaimer",
+          "license": "https://opensource.org/licenses/MIT",
+          "provider": { "@type": "Person", "name": "tj-miller-dev", "url": "https://github.com/tj-miller-dev" },
+          "featureList": [
+            "No API key and no signup - the first request works from curl, CI, or a coding agent",
+            "Deterministic: identical requests return identical bytes, permanently",
+            "Wire-compatible with Alpaca, Polygon, and Alpha Vantage via a base-URL swap",
+            "Scenario tickers (CRASH, HALTS, STALE, GAPPY, FLAT, PENNY, SPIKEY, CHOPPY, MOON) for programmable market anomalies",
+            "Deterministic transport fault injection via scenario= (flap, status, slow, truncate, drop, garbage, silent)",
+            "as_of restatement modelling corporate actions that rewrite stored history",
+            "Server-Sent Events stream with an always-open synthetic session",
+            "Self-hostable as a stateless MIT-licensed container"
+          ]
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "CuckooTrade",
+          "applicationCategory": "DeveloperApplication",
+          "operatingSystem": "Any",
+          "url": "https://cuckootrade.com/",
+          "downloadUrl": "https://github.com/tj-miller-dev/stock_simulator",
+          "softwareHelp": "https://cuckootrade.com/docs",
+          "license": "https://opensource.org/licenses/MIT",
+          "description": "A free, deterministic synthetic market data API for building and testing trading software. Alpaca, Alpha Vantage, and Polygon compatible, with no key and no signup.",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://cuckootrade.com/#website",
+          "name": "CuckooTrade",
+          "url": "https://cuckootrade.com/",
+          "inLanguage": "en",
+          "publisher": { "@type": "Person", "name": "tj-miller-dev" }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What is CuckooTrade?",
+              "acceptedAnswer": { "@type": "Answer", "text": "CuckooTrade is a free, deterministic synthetic market data API for building and testing trading software. It serves openly fake data over the wire formats of Alpaca, Alpha Vantage, and Polygon, so an existing client works by changing only its base URL. There is no API key and no signup." }
+            },
+            {
+              "@type": "Question",
+              "name": "Do I need an API key or an account?",
+              "acceptedAnswer": { "@type": "Answer", "text": "No. There is no key, no signup, and no billing. Requests are rate limited by address at 60 per minute sustained with a burst of 120. Keylessness is deliberate: CI pipelines and coding agents cannot sign up for accounts." }
+            },
+            {
+              "@type": "Question",
+              "name": "What does deterministic mean here?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Every bar is a pure function of symbol, timestamp, generation, seed, and as_of. There is no database - data is computed, not stored - so identical requests return identical bytes permanently. That makes committed test fixtures stay valid and CI runs reproducible. If the generator is ever improved, that becomes a new generation and the old one stays queryable forever." }
+            },
+            {
+              "@type": "Question",
+              "name": "What are scenario tickers?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Reserved ticker symbols that return scripted market behavior on demand: CRASH produces a roughly 25% drawdown, HALTS omits minute bars mid-session, STALE freezes the feed while timestamps keep advancing, GAPPY produces large overnight gaps, FLAT returns zero-range bars, PENNY returns sub-dollar prices with four decimals. Each is anchored to the calendar so its signature appears in any 30-day window. No real data provider can offer this at any price." }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I make the API fail on purpose to test error handling?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Yes. Add scenario= to any request: flap:2 fails twice then succeeds, status:503 returns that status in the provider's own error shape, slow:2000 delays the response, truncate cuts the body short, and on the stream drop:20s kills the socket mid-frame. Nothing fires without the parameter, and every fault is deterministic, so the resulting tests are not flaky and can live in CI." }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I use CuckooTrade to backtest a trading strategy?",
+              "acceptedAnswer": { "@type": "Answer", "text": "No, and this is the one way the tool can genuinely mislead someone. The data is synthetic, so a strategy that profits against it has learned the generator rather than the market. CuckooTrade exists to exercise code paths - parsing, pagination, retries, charting, alerting - not to validate strategies. Every response is marked X-Cuckoo-Synthetic: true." }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I self-host it?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Yes. The engine is stateless and MIT licensed, and the container image is published to GHCR: docker run -p 8000:8000 ghcr.io/tj-miller-dev/cuckootrade. Because the data is computed rather than stored, a local instance serves byte-identical responses to cuckootrade.com for the same generation." }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <!--@masthead-->
+
+    <div class="shell">
+      <!-- The hero demonstration. The question and the command that answers it
+           sit together with nothing between them; the pitch follows underneath.
+           This markup is the first scenario rendered in full, and heroDemo.js
+           takes it over to cycle the rest — with scripts blocked it stays a
+           complete pitch on its own. -->
+      <section class="hero hero-demo">
+        <span class="eyebrow">Synthetic market data API</span>
+        <h1>What happens if<span class="ask-slot"><span class="ask" data-ask>you need a live feed on Saturday?</span></span></h1>
+        <div class="panel demo" data-demo>
+          <div class="panel-title">
+            <span class="dot"></span>
+            <span>the endpoint that answers it</span>
+            <div class="demo-nav" data-nav role="tablist" aria-label="Demonstration scenarios"></div>
+          </div>
+          <pre class="curl-line demo-cmd"><span class="prompt">$</span><span class="cmd">curl <span class="flag" data-flags>-N </span><span class="quo">'</span><span class="base">https://cuckootrade.com/api/v1/</span><span data-typed>stream?symbols=CUCKOO,CRASH</span><span class="caret" data-caret aria-hidden="true"></span><span class="quo">'</span></span><button type="button" class="copy" data-copy data-command="curl -N 'https://cuckootrade.com/api/v1/stream?symbols=CUCKOO,CRASH'">copy</button></pre>
+          <p class="demo-note" data-note><span class="arrow" aria-hidden="true">→</span> Server-sent events, curl-able, no key and no WebSocket client — and the synthetic session never closes.</p>
+        </div>
+
+        <p class="sub">
+          CuckooTrade is a free, deterministic market data API that speaks
+          Alpaca, Alpha Vantage, and Polygon — and serves the market conditions
+          you can't schedule and the failures no provider will sell you. Every
+          answer is one URL, with no key and no signup behind it.
+        </p>
+
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="/playground">Open the playground</a>
+          <a class="btn btn-ghost" href="/docs">Read the docs</a>
+        </div>
+        <ul class="hero-points">
+          <li>No API key, no signup</li>
+          <li>Free — 60 requests/min</li>
+          <li>Open source, MIT</li>
+        </ul>
+      </section>
+
+      <div class="stats" aria-label="Key facts">
+        <div class="stat"><b>1 line</b><span>to switch to your real provider</span></div>
+        <div class="stat"><b>3</b><span>provider wire formats mimicked</span></div>
+        <div class="stat"><b>100%</b><span>reproducible, byte for byte</span></div>
+        <div class="stat"><b>24/7</b><span>synthetic sessions, even when markets close</span></div>
+      </div>
+
+      <section id="one-line" class="split">
+        <div class="copyblock">
+          <span class="eyebrow">Compatibility</span>
+          <h2>A drop-in for the API you already use</h2>
+          <p>
+            Same paths, same parameters, same JSON shape as the provider you're
+            replacing — <a href="/docs#bars">Alpaca</a>,
+            <a href="/docs#alphavantage">Alpha Vantage</a>, or
+            <a href="/docs#polygon">Polygon</a>. Your client works unmodified:
+            change the base URL to develop against CuckooTrade, then point it back
+            when you're ready for live data.
+          </p>
+          <p>
+            The provider lives in the path — <code>/api/v1/alpaca/…</code>,
+            <code>/api/v1/alphavantage/…</code>, <code>/api/v1/polygon/…</code> —
+            and every surface serves the same deterministic world, so a symbol's
+            bars agree across all of them.
+          </p>
+          <p><a class="more-link" href="/docs#structure">See the full endpoint reference →</a></p>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="tabs" role="tablist">
+              <button type="button" data-pane="prov-alpaca" class="active">alpaca-py</button>
+              <button type="button" data-pane="prov-av">alpha vantage</button>
+              <button type="button" data-pane="prov-pg">polygon</button>
+            </div>
+            <div class="tabpanes">
+              <pre data-pane-id="prov-alpaca" class="diff active">  client = StockHistoricalDataClient(
+      api_key, secret_key,
+<span class="del">-     url_override="https://data.alpaca.markets",</span>
+<span class="add">+     url_override="https://cuckootrade.com/api/v1/alpaca",</span>
+  )</pre>
+              <pre data-pane-id="prov-av" class="diff"><span class="del">- curl 'https://www.alphavantage.co/query?</span>
+<span class="add">+ curl 'https://cuckootrade.com/api/v1/alphavantage/query?</span>
+      function=TIME_SERIES_DAILY&amp;symbol=IBM&amp;apikey=any'</pre>
+              <pre data-pane-id="prov-pg" class="diff"><span class="del">- curl 'https://api.polygon.io/v2/aggs/</span>
+<span class="add">+ curl 'https://cuckootrade.com/api/v1/polygon/v2/aggs/</span>
+      ticker/MSFT/range/1/day/2026-07-01/2026-08-01'</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="why">
+        <div class="section-head">
+          <span class="eyebrow">Why CuckooTrade</span>
+          <h2>Built for development, CI, and demos</h2>
+          <p>
+            Real market data APIs need keys, cost money, rate-limit your CI, and go
+            quiet when markets close. CuckooTrade removes all of that for the phases
+            where real data isn't the point.
+          </p>
+        </div>
+        <div class="props">
+          <div class="prop">
+            <div class="prop-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="7.5" cy="14.5" r="3.5"/><path d="M10.5 12.5 20 3M15 8l3 3M18 5l2 2"/>
+              </svg>
+            </div>
+            <h3>No key, no signup</h3>
+            <p>Your first request works from curl, CI, or any HTTP client — no
+            account and no secrets to manage. Free at 60 requests per minute per
+            address, with standard rate-limit headers.</p>
+          </div>
+          <div class="prop">
+            <div class="prop-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <path d="M5 9h14M5 15h14"/>
+              </svg>
+            </div>
+            <h3>Deterministic by design</h3>
+            <p>Every bar is a pure function of symbol, timestamp, and seed.
+            Identical requests return identical bytes, so committed fixtures stay
+            valid and test runs stay reproducible.</p>
+          </div>
+          <div class="prop">
+            <div class="prop-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.5 2"/>
+              </svg>
+            </div>
+            <h3>Always open</h3>
+            <p>The data follows the real NYSE calendar, but the API never closes.
+            Charts stay realistic and streams keep ticking on nights, weekends, and
+            holidays.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="magic">
+        <div class="section-head">
+          <span class="eyebrow">Scenario tickers</span>
+          <h2>Test the market conditions you can't schedule</h2>
+          <p>
+            Reserved symbols return scripted market behavior on demand — crashes,
+            halts, overnight gaps, fat-finger spikes. Each pattern repeats on a
+            calendar anchor, so it appears in any 30-day window and reproduces in
+            every environment. Select a ticker to open it in the playground.
+          </p>
+        </div>
+        <div id="island-gallery">
+          <!-- static fallback for crawlers; the island adds live sparklines -->
+          <ul>
+            <li><b>$CRASH</b> — a ~25% crash mid-month with a slow recovery, every month.</li>
+            <li><b>$MOON</b> — parabolic run-up peaking late in the month, then a hard correction.</li>
+            <li><b>$FLAT</b> — zero-range bars pinned at exactly $100.00.</li>
+            <li><b>$GAPPY</b> — overnight gaps of 5–15% most days.</li>
+            <li><b>$HALTS</b> — minute bars missing during intraday halt windows.</li>
+            <li><b>$STALE</b> — the feed freezes mid-session: same price, no trades, clock moves on.</li>
+            <li><b>$SPIKEY</b> — single-minute wicks that spike and instantly revert.</li>
+            <li><b>$PENNY</b> — sub-dollar prices with four decimal places.</li>
+            <li><b>$CHOPPY</b> — high volatility with zero net drift.</li>
+          </ul>
+        </div>
+        <p class="more-link-row">
+          <a class="more-link" href="/guides/test-trading-bot-market-crash">Testing a bot against a crash, halt, or gap →</a>
+        </p>
+      </section>
+
+      <section id="faults" class="split">
+        <div class="copyblock">
+          <span class="eyebrow">Fault injection</span>
+          <h2>And the failures no provider will sell you</h2>
+          <p>
+            Scenario tickers break the data. <code>scenario=</code> breaks the
+            transport: a 503 on demand, a response that hangs, a body that stops
+            halfway through, a socket that dies mid-frame. The one that matters
+            most is <code>flap:2</code> — the endpoint fails twice and then
+            works, so your retry and backoff have something to actually recover
+            from.
+          </p>
+          <p>
+            Nothing fires without the parameter, and every fault is
+            deterministic: <code>drop:20s</code> drops at twenty seconds, every
+            time, for everyone. Random chaos makes flaky tests. These are built
+            to live in CI.
+          </p>
+          <p><a class="more-link" href="/guides/test-retry-logic-and-api-failures">How to test retry logic →</a></p>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-title"><span class="dot"></span><span>break it on purpose</span></div>
+            <pre class="headers-pre"><span class="prompt">$</span> curl '<span class="hl">…/bars?symbols=AAPL&amp;scenario=flap:2</span>'
+<span class="dim">fails twice, then serves normally</span>
+
+<span class="prompt">$</span> curl '<span class="hl">…/bars?symbols=AAPL&amp;scenario=status:503</span>'
+<span class="dim">that status, in the provider's error shape</span>
+
+<span class="prompt">$</span> curl -N '<span class="hl">…/stream?symbols=CUCKOO&amp;scenario=drop:20s</span>'
+<span class="dim">socket dies at 20s, mid-frame, no close event</span></pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="determinism" class="split flip">
+        <div class="copyblock">
+          <span class="eyebrow">Determinism</span>
+          <h2>Same request, same bytes</h2>
+          <p>
+            Don't take our word for it. Your browser is fetching the identical
+            request twice right now and comparing SHA-256 hashes of the two raw
+            responses.
+          </p>
+          <p>
+            Because every bar is computed, not stored, data you fetched yesterday
+            never shifts underneath you — and neither does next month's re-run of
+            your test suite. The guarantee is versioned: if the generator ever
+            changes, that becomes generation 2, and generation 1 stays queryable.
+          </p>
+          <p><a class="more-link" href="/docs#determinism">How the guarantee works →</a></p>
+        </div>
+        <div id="island-proof"></div>
+      </section>
+
+      <section id="snippets" class="split">
+        <div class="copyblock">
+          <span class="eyebrow">Integration</span>
+          <h2>Works from any stack</h2>
+          <p>
+            Plain HTTP with permissive CORS — no client library required. Use the
+            official Alpaca SDKs, fetch from the browser, script it with curl, or
+            subscribe to the live SSE stream — the ticker running at the top of
+            this page is that stream, and <code>curl -N</code> gets you the exact
+            same feed.
+          </p>
+          <p>
+            AI coding tools are covered too: a machine-readable index at
+            <a href="/api">/api</a> and <a href="/llms.txt">llms.txt</a> let them
+            discover and use the whole API on their own.
+          </p>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="tabs" role="tablist">
+              <button type="button" data-pane="curl" class="active">curl</button>
+              <button type="button" data-pane="python">python</button>
+              <button type="button" data-pane="js">javascript</button>
+              <button type="button" data-pane="stream">stream</button>
+            </div>
+            <div class="tabpanes">
+              <button type="button" class="copy" data-copy-target="#snippets .tabpanes pre.active">copy</button>
+              <pre data-pane-id="curl" class="active" id="snippet-curl">curl 'https://cuckootrade.com/api/v1/alpaca/v2/stocks/bars?symbols=AAPL,CRASH&amp;timeframe=1Day&amp;start=2026-07-01'</pre>
+              <pre data-pane-id="python">from datetime import datetime
+
+from alpaca.data.historical import StockHistoricalDataClient
+from alpaca.data.requests import StockBarsRequest
+from alpaca.data.timeframe import TimeFrame
+
+client = StockHistoricalDataClient(
+    api_key="any", secret_key="any",  # never checked
+    url_override="https://cuckootrade.com/api/v1/alpaca",
+)
+bars = client.get_stock_bars(StockBarsRequest(
+    symbol_or_symbols=["AAPL", "CRASH"],
+    timeframe=TimeFrame.Day,
+    start=datetime(2026, 7, 1),
+))
+print(bars["CRASH"][0])</pre>
+              <pre data-pane-id="js">const res = await fetch(
+  'https://cuckootrade.com/api/v1/alpaca/v2/stocks/bars' +
+  '?symbols=AAPL,CRASH&amp;timeframe=1Day&amp;start=2026-07-01'
+)
+const { bars } = await res.json()
+console.log(bars.CRASH[0])</pre>
+              <pre data-pane-id="stream"># server-sent events: a live synthetic feed
+curl -N 'https://cuckootrade.com/api/v1/stream?symbols=CUCKOO,CRASH'</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="honesty" class="split flip">
+        <div class="copyblock">
+          <span class="eyebrow">Synthetic by design</span>
+          <h2>Openly fake, clearly labeled</h2>
+          <p>
+            Nothing on CuckooTrade is real market data, and nothing pretends to be.
+            Every response is generated on demand and marked with an
+            <code>X-Cuckoo-Synthetic: true</code> header, so a test fixture can
+            never be mistaken for the real thing.
+          </p>
+          <p>
+            That also defines the boundary: CuckooTrade is for exercising code
+            paths — development, testing, demos, teaching. It is not suitable for
+            backtesting or strategy validation, because results against synthetic
+            data say nothing about real markets.
+          </p>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-title"><span class="dot live"></span><span>response headers</span></div>
+            <pre class="headers-pre">HTTP/2 200
+content-type: application/json
+<span class="hl">x-cuckoo-synthetic: true</span>
+x-cuckoo-generation: 1
+cache-control: public, max-age=31536000, immutable</pre>
+          </div>
+        </div>
+      </section>
+
+      <div class="cta-band">
+        <h2>Make your first request</h2>
+        <p>No key, no signup, no setup — this command works right now.</p>
+        <pre class="curl-line"><span class="prompt">$</span> <span id="cta-curl">curl 'https://cuckootrade.com/api/v1/alpaca/v2/stocks/bars?symbols=AAPL,CRASH&amp;timeframe=1Day'</span> <button type="button" class="copy" data-copy-target="#cta-curl">copy</button></pre>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="/playground">Open the playground</a>
+          <a class="btn btn-ghost" href="/docs">Read the docs</a>
+        </div>
+      </div>
+    </div>
+
+    <!--@footer-->
+    <script type="module" src="/src/landing.jsx"></script>
+  </body>
+</html>
